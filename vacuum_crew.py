@@ -14,8 +14,8 @@ from config import sanitize_url, setup_logging, settings
 from agents import run_pipeline, run_second_pass_only
 from schemas import SourceTier, VacuumModel
 
-# Хардкод запроса (пока). Для RU: "робот пылесос"
-USER_QUERY = "робот пылесос"
+# Дефолт запроса, если не передан в CLI
+DEFAULT_USER_QUERY = "робот пылесос"
 
 RESULTS_DIR = Path(settings.RESULTS_DIR)
 RESULTS_JSON = RESULTS_DIR / "results.json"
@@ -24,9 +24,9 @@ PROGRESS_LOG = RESULTS_DIR / "progress.log"
 log = logging.getLogger(__name__)
 
 
-def _build_query() -> str:
+def _build_query(user_query: str) -> str:
     """Собирает итоговый запрос: user_query + ключевые слова RU + MARKET_CITY + Россия."""
-    base = (USER_QUERY or "").strip() or "робот пылесос"
+    base = (user_query or "").strip() or DEFAULT_USER_QUERY
     market = (getattr(settings, "MARKET", "RU") or "RU").upper()
     city = (getattr(settings, "MARKET_CITY", "") or "").strip()
     if market == "RU":
@@ -47,10 +47,17 @@ def main() -> None:
     logging.getLogger().addHandler(fh)
 
     parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "query",
+        nargs="?",
+        default=DEFAULT_USER_QUERY,
+        help="Поисковый запрос (например: робот пылесос до 60000 руб)",
+    )
     parser.add_argument("--second-pass-only", action="store_true", help="Только second-pass: загрузить candidates из results.json")
     args = parser.parse_args()
 
-    query = _build_query()
+    USER_QUERY = (args.query or "").strip() or DEFAULT_USER_QUERY
+    query = _build_query(USER_QUERY)
 
     if args.second_pass_only:
         if not RESULTS_JSON.exists():

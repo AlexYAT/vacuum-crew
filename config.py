@@ -85,5 +85,5 @@ def setup_logging() -> None:
     fmt = getattr(settings, "LOG_FORMAT", "%(asctime)s [%(levelname)s] %(name)s: %(message)s")
     logging.basicConfig(level=level, format=fmt)
     if level_name != "DEBUG":
-        for name in ("urllib3", "httpx", "openai"):
+        for name in ("urllib3", "httpx", "openai", "httpcore"):
             logging.getLogger(name).setLevel(logging.WARNING)
