@@ -1,0 +1,8 @@
+# CrewAI vacuum research project — Python 3.11+
+pydantic>=2.0
+pydantic-settings>=2.0
+requests
+beautifulsoup4
+crewai
+python-dotenv
+openai

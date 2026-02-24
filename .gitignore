@@ -1,0 +1,24 @@
+# Secrets
+.env
+.env.*.local
+
+# Results and logs
+results/
+*.log
+
+# Python
+.venv/
+venv/
+venv*/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*.egg-info/
+pip-wheel-metadata/
+dist/
+build/
+
+# IDE
+.vscode/
+.idea/
